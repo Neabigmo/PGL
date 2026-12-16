@@ -1,0 +1,4 @@
+﻿record_type,first_arm,second_arm,contrast_role,n_samples,n_homology_components,delta_rmse_first_minus_second,ci95_low,ci95_high,p_add_one_two_sided,bootstrap_draws,bootstrap_seed,bootstrap_unit,p_holm_all_three_contrasts
+paired_rmse_contrast,54D_non_spectral_GLI,84D_standalone_GLI,auxiliary,3766,853,0.06179230686977211,-0.0252739745695696,0.138833401714023,0.18290854572713644,2000,20261210,homology_component,0.18290854572713644
+paired_rmse_contrast,54D_non_spectral_GLI,573D_PGL_derived,primary,3766,853,0.23135465517843312,0.15513753000727473,0.2953698764624719,0.0009995002498750624,2000,20261210,homology_component,0.0029985007496251873
+paired_rmse_contrast,84D_standalone_GLI,573D_PGL_derived,auxiliary,3766,853,0.16956234830866102,0.11295425582837222,0.22921175842898964,0.0009995002498750624,2000,20261210,homology_component,0.0029985007496251873

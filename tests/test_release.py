@@ -56,7 +56,8 @@ def _ids_digest(path) -> str:
 
 
 def test_release_record_matches_code():
-    assert RELEASE_VERSION == pgl.__version__ == "1.0.0"
+    assert RELEASE_VERSION == "1.0.0"  # historical model record
+    assert pgl.__version__ == "1.1.0"
     assert MODEL_ID == "PGL-1.0.0"
     assert FEATURE_BLOCKS == EXPECTED_BLOCKS
     assert FEATURE_DIM_TOTAL == 1279 == FEATURE_DIM + sum(CONTEXT_DIMS.values())
@@ -280,6 +281,6 @@ def test_readme_states_the_released_model():
 def test_release_json_is_valid_json():
     root = _root()
     record = json.loads((root / "src/pgl/release.json").read_text(encoding="utf-8"))
-    assert record["release"]["version"] == pgl.__version__
+    assert record["release"]["version"] == RELEASE_VERSION
     assert record["model"]["checkpoint_files"] == {"model": "readout.json", "config": "config.json"}
     assert record["metrics"]["aggregation"]

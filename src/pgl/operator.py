@@ -14,6 +14,7 @@ lazily by :func:`read_ligand` to parse ligand files.
 from __future__ import annotations
 
 import math
+import warnings
 from dataclasses import dataclass
 from itertools import combinations
 from pathlib import Path
@@ -256,7 +257,10 @@ def _persistent_pair(n_vertices: int, births: dict[tuple[int, int], float], r: f
     schur = a if c.size == 0 else a - b @ np.linalg.pinv(c, rcond=1e-10) @ b.T
     schur = (schur + schur.T) / 2.0
     schur_error = float(np.max(np.abs(schur - hup))) if n_edges_x else 0.0
-    betti1 = int(n_edges_x - _rank(b1x) - _rank(b2p))
+    # Rank the integer boundaries before projection. A numerically zero
+    # projection may otherwise have a spurious relative numerical rank.
+    image_rank = _rank(b2y) - _rank(b2y[n_edges_x:])
+    betti1 = int(n_edges_x - _rank(b1x) - image_rank)
     return edges_x, order, triangles_y, b1x, b1y, b2y, b2p, betti1, chain_error, schur_error
 
 
@@ -533,7 +537,13 @@ def read_protein_ca(path: str | Path) -> list[ProteinAtom]:
 
 
 def read_protein_heavy(path: str | Path, max_atoms: int = 20000) -> list[ProteinAtom]:
-    """Parse protein heavy atoms from ATOM records of standard residues."""
+    """Parse standard-residue protein heavy atoms, capped at 20,000 by default.
+
+    If another valid heavy atom is present beyond max_atoms, keep the first
+    max_atoms atoms in file order and emit a warning that parsing truncated.
+    """
+    if max_atoms < 1:
+        raise ValueError("max_atoms must be at least 1")
     atoms: list[ProteinAtom] = []
     seen: set[tuple] = set()
     with open(path, errors="ignore") as handle:
@@ -556,6 +566,14 @@ def read_protein_heavy(path: str | Path, max_atoms: int = 20000) -> list[Protein
             key = (line[21:22], line[22:26].strip(), line[26:27], name)
             if key in seen:
                 continue
+            if len(atoms) >= max_atoms:
+                warnings.warn(
+                    f"{path}: more than {max_atoms} protein heavy atoms; truncating to the first "
+                    f"{max_atoms} parsed atoms",
+                    UserWarning,
+                    stacklevel=2,
+                )
+                break
             seen.add(key)
             atoms.append(
                 ProteinAtom(
@@ -568,8 +586,6 @@ def read_protein_heavy(path: str | Path, max_atoms: int = 20000) -> list[Protein
                     element=element,
                 )
             )
-            if len(atoms) >= max_atoms:
-                break
     return atoms
 
 

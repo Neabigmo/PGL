@@ -19,6 +19,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .data import ensure_unique_ids
 from .features import FEATURE_DIM, feature_names
 
 CONTEXT_DIMS = {"unimol": 512, "saprot": 480}
@@ -39,7 +40,7 @@ class ContextEmbedding:
             raise ValueError(
                 f"unknown context tag {self.tag!r}; expected one of {sorted(CONTEXT_DIMS)}"
             )
-        self.ids = np.asarray([str(value) for value in self.ids])
+        self.ids = ensure_unique_ids(self.ids, source=f"context {self.tag!r}")
         self.vectors = np.asarray(self.vectors, dtype=np.float32)
         if self.vectors.ndim != 2:
             raise ValueError(f"context vectors must be 2-D, got {self.vectors.shape}")
@@ -52,8 +53,7 @@ class ContextEmbedding:
             raise ValueError(
                 f"context '{self.tag}' has {self.vectors.shape[0]} vectors for {len(self.ids)} ids"
             )
-        if len(set(self.ids)) != len(self.ids):
-            raise ValueError(f"context '{self.tag}' has duplicated ids")
+
 
     @classmethod
     def load(cls, path: str | Path, tag: str | None = None) -> ContextEmbedding:
@@ -98,6 +98,7 @@ class ContextEmbedding:
 
     def lookup(self, ids: list[str]) -> tuple[np.ndarray, np.ndarray]:
         """Return the block for ``ids`` (NaN where missing) and a presence mask."""
+        ids = ensure_unique_ids(ids, source=f"context {self.tag!r} lookup")
         index = {sample_id: row for row, sample_id in enumerate(self.ids)}
         block = np.full((len(ids), self.vectors.shape[1]), np.nan, dtype=np.float32)
         present = np.zeros(len(ids), dtype=bool)
@@ -143,7 +144,7 @@ def build_feature_matrix(
         ``matrix`` is ``float32``; ``block_dims`` maps block name to width.
     """
     tokens = np.asarray(tokens, dtype=np.float32)
-    ids = [str(sample_id) for sample_id in ids]
+    ids = list(ensure_unique_ids(ids, source="feature matrix"))
     if tokens.ndim != 2 or tokens.shape[1] != FEATURE_DIM:
         raise ValueError(f"tokens must have shape (n, {FEATURE_DIM}), got {tokens.shape}")
     if tokens.shape[0] != len(ids):

@@ -154,3 +154,10 @@ def test_read_protein_ca_ignores_hetatm(tmp_path):
     atoms = read_protein_ca(path)
     assert len(atoms) == 2
     assert [atom.resname for atom in atoms] == ["ALA", "GLY"]
+
+
+def test_zero_image_with_upper_tetrahedron():
+    from pgl.operator import _persistent_pair
+    births = {(i, j): (1 if j == i + 1 else 2)
+              for i in range(4) for j in range(i + 1, 4)}
+    assert _persistent_pair(4, births, 1, 2)[7] == 0

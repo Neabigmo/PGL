@@ -1,8 +1,8 @@
 cff-version: 1.2.0
-message: "If you use PGL, cite the manuscript listed under references and this software release."
+message: "If you use PGL, cite this software release."
 title: "Persistent Gauss-Linking Operators for Embedded Interaction Geometry"
-version: 1.0.0
-date-released: 2026-10-24
+version: 1.1.0
+date-released: 2026-12-16
 authors:
   # TODO(author): replace with the manuscript author list before release.
   - name: "PGL authors"

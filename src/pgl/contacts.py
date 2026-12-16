@@ -294,6 +294,7 @@ def feature_names() -> list[str]:
     names += ["hb_prot_don_lig_acc_3p5", "hb_lig_don_prot_acc_3p5", "hb_like_total_3p5"]
     names += ["arom_contact_4p5", "arom_contact_frac"]
     names += ["charged_pos_neg_4p5", "charged_neg_pos_4p5", "charged_same_4p5", "charged_frac"]
+    # Legacy schema spelling retained; the feature value uses the 4.5 A contact mask.
     names += ["hydrophobic_c_c_4p0"]
     names += ["contact_density", "n_protein_atoms_shell", "n_ligand_heavy"]
     return names

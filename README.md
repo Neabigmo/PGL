@@ -4,18 +4,22 @@ Persistent Gauss-linking operator for protein–ligand interfaces.
 
 The manuscript model uses three fixed feature blocks:
 
-- 287-D PGL contact tokens
+- 287-D interface descriptor (15 chemistry + 114 token summaries + 158 all-atom features)
 - 512-D Uni-Mol ligand context
 - 480-D SaProt protein context
 
 Total: **1,279 features**, followed by the released XGBoost readout.
 
+Version 1.1.0 corrects persistent image rank and adds input checks. The model, splits and release record remain historical v1.0.0 artifacts. Use Python 3.12 in a fresh environment. Encoder weights and embeddings are external.
+
+[Revision summaries](revision/) cover the three-arm comparison on 3,766 complexes in five sequence-grouped folds (853 components, 300 rounds, three seeds averaged before scoring). RMSE and MAE are in pK. Intervals resample components. Run `python revision/check.py` for aggregate arithmetic only. These summaries do not reproduce training or encoder generation.
+
 ## 1. Install
 
 ```powershell
-git clone --branch v1.0.0 --depth 1 https://github.com/Neabigmo/PGL.git
+git clone --branch v1.1.0 --depth 1 https://github.com/Neabigmo/PGL.git
 cd PGL
-conda activate pytorch-clean
+python -m pip install -r portable_environment.lock
 python -m pip install -e .
 ```
 
@@ -94,4 +98,6 @@ four benchmark cohorts.
 
 Persistent Gauss-Linking Operators for Embedded Interaction Geometry.
 
-Released under the MIT License.
+The MIT license covers software. External datasets and checkpoints retain their own terms.
+
+Historical model record: `src/pgl/release.json` (Persistent Gauss-Linking Operators for Embedded Interaction Geometry). CASF-2016 RMSE was 1.301 ± 0.017 pK (285 complexes, mean ± seed SD). The historical “287 contact-token” label includes all-atom features. See `legacy/` for earlier material.

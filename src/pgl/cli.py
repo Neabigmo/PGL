@@ -11,7 +11,15 @@ import numpy as np
 
 from . import __version__
 from .context import CONTEXT_DIMS, ContextEmbedding, build_feature_matrix
-from .data import load_features, load_id_list, load_labels, load_tokens, save_features, save_tokens
+from .data import (
+    ensure_unique_ids,
+    load_features,
+    load_id_list,
+    load_labels,
+    load_tokens,
+    save_features,
+    save_tokens,
+)
 from .features import FEATURE_DIM, contact_features
 from .readout import DEFAULT_SEED, XGB_PRESET, XGBReadout
 from .schema import load_schema
@@ -131,7 +139,8 @@ def _read_manifest(path: str) -> list[tuple[str, str, str]]:
         ]
     if not pairs:
         raise SystemExit(f"features: {path} has no rows")
-    return pairs
+    ids = ensure_unique_ids((sample_id for sample_id, _, _ in pairs), source=f"{path}: manifest")
+    return [(sample_id, *pair[1:]) for sample_id, pair in zip(ids.tolist(), pairs, strict=True)]
 
 
 def _context(args: argparse.Namespace) -> int:
