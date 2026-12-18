@@ -34,6 +34,71 @@ def test_features_single_complex(toy_pair, tmp_path):
         assert data["tokens"].shape == (1, FEATURE_DIM)
 
 
+def _write_synthetic_pair(tmp_path, sample_id, distance):
+    from rdkit import Chem
+
+    protein = tmp_path / f"{sample_id}.pdb"
+    ligand = tmp_path / f"{sample_id}.sdf"
+    protein.write_text(
+        "ATOM  {serial:5d} {name:>4s} ALA A{residue:4d}    "
+        "{x:8.3f}{y:8.3f}{z:8.3f}{occupancy:6.2f}{temperature:6.2f}"
+        "          {element:>2s}  \n".format(
+            serial=1,
+            name="CA",
+            residue=1,
+            x=0.0,
+            y=0.0,
+            z=0.0,
+            occupancy=1.0,
+            temperature=20.0,
+            element="C",
+        ),
+        encoding="ascii",
+    )
+    molecule = Chem.MolFromSmiles("C")
+    conformer = Chem.Conformer(molecule.GetNumAtoms())
+    conformer.SetAtomPosition(0, (distance, 0.0, 0.0))
+    molecule.AddConformer(conformer)
+    Chem.MolToMolFile(molecule, str(ligand))
+    return protein, ligand
+
+
+def test_features_keep_empty_support_ids_and_skip_malformed_input(tmp_path, capsys):
+    pairs = [
+        ("at_5", *_write_synthetic_pair(tmp_path, "at_5", 5.0)),
+        ("at_5_5", *_write_synthetic_pair(tmp_path, "at_5_5", 5.5)),
+        ("at_7_5", *_write_synthetic_pair(tmp_path, "at_7_5", 7.5)),
+        ("at_9", *_write_synthetic_pair(tmp_path, "at_9", 9.0)),
+        ("malformed", str(tmp_path / "missing.pdb"), str(tmp_path / "missing.sdf")),
+    ]
+    manifest = tmp_path / "manifest.csv"
+    manifest.write_text(
+        "sample_id,protein_path,ligand_path\n"
+        + "".join(f"{sample_id},{protein},{ligand}\n" for sample_id, protein, ligand in pairs),
+        encoding="utf-8",
+    )
+    out = tmp_path / "features.npz"
+
+    assert main(["features", "--manifest", str(manifest), "--out", str(out)]) == 0
+
+    with np.load(out, allow_pickle=False) as data:
+        ids = list(data["ids"])
+        tokens = data["tokens"]
+    assert ids == ["at_5", "at_5_5", "at_7_5", "at_9"]
+    assert tokens.shape == (4, FEATURE_DIM)
+    assert np.all(np.isfinite(tokens[0, 15:129]))
+    assert np.all(np.isnan(tokens[1:, 15:129]))
+    assert np.any(tokens[1, :15] != 0)
+    assert np.all(tokens[2:, :15] == 0)
+    assert np.all(tokens[3, 129:270] == 0)
+    assert np.all(np.isnan(tokens[3, 270:274]))
+    assert np.all(tokens[3, 274:-1] == 0)
+    assert tokens[3, -1] > 0
+
+    report = json.loads(capsys.readouterr().out)
+    assert [row["sample_id"] for row in report["skipped"]] == ["malformed"]
+
+
 def test_readme_quickstart(tmp_path, capsys, monkeypatch, repo_root):
     """Run the three quickstart commands on the bundled toy dataset."""
     monkeypatch.chdir(repo_root)

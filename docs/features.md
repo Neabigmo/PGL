@@ -50,8 +50,10 @@ At the central 5–6 Å window, every contact edge receives a 57-entry token
 
 The 114 statistics are the element-wise mean and standard deviation of `φ` over
 the contact edges, mean first (57 columns) then standard deviation (57 columns).
-Complexes with zero contacts at the central window raise instead of producing a
-NaN row; batch extraction reports such samples and skips them.
+If the lower contact support `K5` is empty, all 114 pooled statistics are NaN
+and the sample remains in the feature archive for XGBoost's native missing-value
+routing. The separate 15-D chemistry block averages contacts through 7 Å and is
+zero when that support is empty.
 
 The 32 geometry entries per contact are:
 
@@ -128,3 +130,10 @@ On one CPU core the 287-dimensional block takes about 0.2–0.4 s per complex fo
 structures of typical size (3000–6000 protein atoms), with no dependence on the
 ligand or protein encoders. Context embeddings dominate the reported feature
 cost and are produced separately.
+
+For an empty 8 Å protein heavy-atom shell, counts and histograms are zero,
+ligand size is retained and the four undefined distance statistics are NaN.
+Inputs still need a C-alpha within the 10 Å parsing radius.
+This is an extractor edge-case convention, not a claim about historical data.
+The v1.0.0 schema identifies layout and absent context. Record the extractor
+version separately: older releases skipped empty lower supports.

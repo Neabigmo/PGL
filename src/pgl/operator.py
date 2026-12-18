@@ -749,8 +749,6 @@ def parse_complex(
                 cross_chemistry.append(
                     chemistry_channels(protein_atoms[i].resname, ligand.elements[j])
                 )
-    if not cross_edges:
-        raise ValueError(f"no protein-ligand contact within {cross_cutoff} A")
     return Complex(
         protein_xyz=protein_xyz,
         ligand_xyz=ligand.xyz,
@@ -759,9 +757,9 @@ def parse_complex(
         coords=coordinates,
         births=births,
         cross_edges=cross_edges,
-        cross_coords=np.asarray(cross_coords, dtype=np.float64),
-        cross_ids=np.asarray(cross_ids, dtype=np.int64),
-        cross_chemistry=np.asarray(cross_chemistry, dtype=np.float64),
+        cross_coords=np.asarray(cross_coords, dtype=np.float64).reshape((-1, 6)),
+        cross_ids=np.asarray(cross_ids, dtype=np.int64).reshape((-1, 2)),
+        cross_chemistry=np.asarray(cross_chemistry, dtype=np.float64).reshape((-1, 15)),
     )
 
 

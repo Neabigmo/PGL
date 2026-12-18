@@ -2,8 +2,9 @@
 
 The schema lists every feature name in column order: the 287 contact tokens,
 then the 512 Uni-Mol context columns, then the 480 SaProt context columns. Its
-SHA-256 pins the block order, the names and the missing-value policy, so a
-checkpoint can be checked against the feature layout it was trained on.
+SHA-256 pins the block order, the names and the context-missing policy. It does
+not identify extractor behavior on empty contact supports. Record the
+software version with the feature archive as well.
 """
 
 from __future__ import annotations

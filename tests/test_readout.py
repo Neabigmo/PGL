@@ -33,6 +33,16 @@ def test_fit_predict_shapes(toy_tokens, toy_labels_map):
     assert np.isfinite(readout.training_metrics["rmse"])
 
 
+def test_fit_predict_preserves_missing_values_for_native_routing(toy_tokens, toy_labels_map):
+    ids, tokens = toy_tokens
+    tokens = tokens.copy()
+    tokens[0, 15:129] = np.nan
+    labels = np.asarray([toy_labels_map[sample_id] for sample_id in ids])
+    readout = _fit(tokens, labels)
+    predictions = readout.predict(tokens)
+    assert np.all(np.isfinite(predictions))
+
+
 def test_readout_is_deterministic(toy_tokens, toy_labels_map):
     ids, tokens = toy_tokens
     labels = np.asarray([toy_labels_map[sample_id] for sample_id in ids])

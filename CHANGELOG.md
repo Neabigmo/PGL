@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.1
+
+- Retain complexes with no contacts in the central lower support and represent
+  their 114 pooled token statistics as NaN for XGBoost's native missing-value
+  routing.
+- Return a zero 15-dimensional chemistry mean when no protein-ligand contacts
+  occur within 7 Å.
+- Keep malformed structures reportable as skipped manifest rows.
+
 ## 1.0.0
 
 First release matching the manuscript.

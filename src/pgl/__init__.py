@@ -1,6 +1,6 @@
 """PGL: persistent Gauss-linking contact tokens for protein-ligand affinity."""
 
-__version__ = "1.1.0"
+__version__ = "1.1.1"
 
 from .context import (
     CONTEXT_DIMS,

@@ -113,6 +113,9 @@ atomic158 = typed all-atom contact block of the interface   (158)
 
 For a complex, the readout input is `[chem15; token114; atomic158]`, optionally
 followed by the context blocks (see `docs/features.md`).
+If the lower support `K5` has no protein-ligand contacts, `token114` is recorded
+as 114 NaN values and the complex is retained. The 15-D chemistry mean is zero
+when there are no protein-ligand contacts through 7 Å.
 
 Code: `pgl.features.local_spectral`, `pgl.features.interface_geometry`,
 `pgl.features.coupling_summary`, `pgl.features.token_matrix`,

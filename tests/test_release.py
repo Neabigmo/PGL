@@ -57,7 +57,7 @@ def _ids_digest(path) -> str:
 
 def test_release_record_matches_code():
     assert RELEASE_VERSION == "1.0.0"  # historical model record
-    assert pgl.__version__ == "1.1.0"
+    assert pgl.__version__ == "1.1.1"
     assert MODEL_ID == "PGL-1.0.0"
     assert FEATURE_BLOCKS == EXPECTED_BLOCKS
     assert FEATURE_DIM_TOTAL == 1279 == FEATURE_DIM + sum(CONTEXT_DIMS.values())

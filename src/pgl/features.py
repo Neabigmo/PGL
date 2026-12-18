@@ -173,13 +173,10 @@ def coupling_summary(window: Window) -> np.ndarray:
 
 
 def token_matrix(complex_: Complex, windows: list[Window]) -> np.ndarray:
-    """Per-edge contact tokens at the central (5-6 A) window, shape (m, 57)."""
+    """Per-edge contact tokens on the central pair's lower (K5) support."""
     window = windows[1]
     if len(window.cross_rows) == 0:
-        raise ValueError(
-            "no protein-ligand contact in the central 5-6 A window; "
-            "the contact-token block is undefined for this complex"
-        )
+        return np.empty((0, TOKEN_DIM), dtype=np.float64)
     local = np.c_[
         window.chemistry,
         local_spectral(window)[window.cross_rows],
@@ -224,7 +221,10 @@ def contact_features(
 
         windows = build_windows(complex_)
     tokens = token_matrix(complex_, windows)
-    statistics = np.r_[tokens.mean(axis=0), tokens.std(axis=0)]
+    if len(tokens):
+        statistics = np.r_[tokens.mean(axis=0), tokens.std(axis=0)]
+    else:
+        statistics = np.full(TOKEN_STAT_DIM, np.nan, dtype=np.float64)
     vector = np.r_[
         chemistry_abundance(complex_),
         statistics,

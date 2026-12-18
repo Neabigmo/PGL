@@ -161,6 +161,12 @@ def contact_features(protein_path: str | Path, ligand_path: str | Path) -> np.nd
     distances = np.linalg.norm(protein_xyz[:, None, :] - xyz[None, :, :], axis=2)
     shell = distances.min(axis=1) <= SHELL_CUTOFF
     shell_atoms = [atom for atom, kept in zip(protein, shell, strict=True) if kept]
+    if not shell_atoms:
+        # Empty histograms and counts are zero. No shell distance exists.
+        block = np.zeros(len(feature_names()), dtype=np.float64)
+        block[141:145] = np.nan  # d_min, d_q05, d_median, d_mean
+        block[-1] = n_ligand
+        return block
     shell_distances = distances[shell]
 
     ligand_group = np.asarray([_element_group(e) for e in ligand.elements])
